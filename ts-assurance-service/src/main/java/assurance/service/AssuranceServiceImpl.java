@@ -28,11 +28,14 @@ public class AssuranceServiceImpl implements AssuranceService {
     @Override
     public Response findAssuranceById(UUID id, HttpHeaders headers) {
         Optional<Assurance> assurance = assuranceRepository.findById(id.toString());
+        Assurance actualAssurance = assurance.get();
+        String assuranceId = actualAssurance.getId();
+
         if (assurance == null) {
             AssuranceServiceImpl.LOGGER.warn("[findAssuranceById][find assurance][No content][assurance id: {}]", id);
             return new Response<>(0, "No Content by this id", null);
         } else {
-            AssuranceServiceImpl.LOGGER.info("[findAssuranceById][Find Assurance][assurance id: {}]", id);
+            AssuranceServiceImpl.LOGGER.info("[findAssuranceById][Find Assurance][assurance id: {}]", assuranceId);
             return new Response<>(1, "Find Assurance Success", assurance);
         }
     }
@@ -41,7 +44,8 @@ public class AssuranceServiceImpl implements AssuranceService {
     public Response findAssuranceByOrderId(UUID orderId, HttpHeaders headers) {
         Assurance assurance = assuranceRepository.findByOrderId(orderId.toString());
         if (assurance == null) {
-            AssuranceServiceImpl.LOGGER.warn("[findAssuranceByOrderId][find assurance][No content][orderId: {}]", orderId);
+            AssuranceServiceImpl.LOGGER.warn("[findAssuranceByOrderId][find assurance][No content][orderId: {}]",
+                    orderId);
             return new Response<>(0, "No Content by this orderId", null);
         } else {
             AssuranceServiceImpl.LOGGER.info("[findAssuranceByOrderId][find assurance success][orderId: {}]", orderId);
@@ -54,10 +58,14 @@ public class AssuranceServiceImpl implements AssuranceService {
         Assurance a = assuranceRepository.findByOrderId(orderId);
         AssuranceType at = AssuranceType.getTypeByIndex(typeIndex);
         if (a != null) {
-            AssuranceServiceImpl.LOGGER.error("[create][AddAssurance Fail][Assurance already exists][typeIndex: {}, orderId: {}]", typeIndex, orderId);
+            AssuranceServiceImpl.LOGGER.error(
+                    "[create][AddAssurance Fail][Assurance already exists][typeIndex: {}, orderId: {}]", typeIndex,
+                    orderId);
             return new Response<>(0, "Fail.Assurance already exists", null);
         } else if (at == null) {
-            AssuranceServiceImpl.LOGGER.warn("[create][AddAssurance Fail][Assurance type doesn't exist][typeIndex: {}, orderId: {}]", typeIndex, orderId);
+            AssuranceServiceImpl.LOGGER.warn(
+                    "[create][AddAssurance Fail][Assurance type doesn't exist][typeIndex: {}, orderId: {}]", typeIndex,
+                    orderId);
             return new Response<>(0, "Fail.Assurance type doesn't exist", null);
         } else {
             Assurance assurance = new Assurance(UUID.randomUUID().toString(), UUID.fromString(orderId).toString(), at);
@@ -75,7 +83,8 @@ public class AssuranceServiceImpl implements AssuranceService {
             AssuranceServiceImpl.LOGGER.info("[deleteById][DeleteAssurance success][assuranceId: {}]", assuranceId);
             return new Response<>(1, "Delete Success with Assurance id", null);
         } else {
-            AssuranceServiceImpl.LOGGER.error("[deleteById][DeleteAssurance Fail][Assurance not clear][assuranceId: {}]", assuranceId);
+            AssuranceServiceImpl.LOGGER
+                    .error("[deleteById][DeleteAssurance Fail][Assurance not clear][assuranceId: {}]", assuranceId);
             return new Response<>(0, "Fail.Assurance not clear", assuranceId);
         }
     }
@@ -88,7 +97,8 @@ public class AssuranceServiceImpl implements AssuranceService {
             AssuranceServiceImpl.LOGGER.info("[deleteByOrderId][DeleteAssurance Success][orderId: {}]", orderId);
             return new Response<>(1, "Delete Success with Order Id", null);
         } else {
-            AssuranceServiceImpl.LOGGER.error("[deleteByOrderId][DeleteAssurance Fail][Assurance not clear][orderId: {}]", orderId);
+            AssuranceServiceImpl.LOGGER
+                    .error("[deleteByOrderId][DeleteAssurance Fail][Assurance not clear][orderId: {}]", orderId);
             return new Response<>(0, "Fail.Assurance not clear", orderId);
         }
     }
@@ -96,19 +106,25 @@ public class AssuranceServiceImpl implements AssuranceService {
     @Override
     public Response modify(String assuranceId, String orderId, int typeIndex, HttpHeaders headers) {
         Response oldAssuranceResponse = findAssuranceById(UUID.fromString(assuranceId), headers);
-        Assurance oldAssurance =  ((Optional<Assurance>)oldAssuranceResponse.getData()).get();
+        Assurance oldAssurance = ((Optional<Assurance>) oldAssuranceResponse.getData()).get();
         if (oldAssurance == null) {
-            AssuranceServiceImpl.LOGGER.error("[modify][ModifyAssurance Fail][Assurance not found][assuranceId: {}, orderId: {}, typeIndex: {}]", assuranceId, orderId, typeIndex);
+            AssuranceServiceImpl.LOGGER.error(
+                    "[modify][ModifyAssurance Fail][Assurance not found][assuranceId: {}, orderId: {}, typeIndex: {}]",
+                    assuranceId, orderId, typeIndex);
             return new Response<>(0, "Fail.Assurance not found.", null);
         } else {
             AssuranceType at = AssuranceType.getTypeByIndex(typeIndex);
             if (at != null) {
                 oldAssurance.setType(at);
                 assuranceRepository.save(oldAssurance);
-                AssuranceServiceImpl.LOGGER.info("[modify][ModifyAssurance Success][assuranceId: {}, orderId: {}, typeIndex: {}]", assuranceId, orderId, typeIndex);
+                AssuranceServiceImpl.LOGGER.info(
+                        "[modify][ModifyAssurance Success][assuranceId: {}, orderId: {}, typeIndex: {}]", assuranceId,
+                        orderId, typeIndex);
                 return new Response<>(1, "Modify Success", oldAssurance);
             } else {
-                AssuranceServiceImpl.LOGGER.error("[modify][ModifyAssurance Fail][Assurance Type not exist][assuranceId: {}, orderId: {}, typeIndex: {}]", assuranceId, orderId, typeIndex);
+                AssuranceServiceImpl.LOGGER.error(
+                        "[modify][ModifyAssurance Fail][Assurance Type not exist][assuranceId: {}, orderId: {}, typeIndex: {}]",
+                        assuranceId, orderId, typeIndex);
                 return new Response<>(0, "Assurance Type not exist", null);
             }
         }
@@ -128,7 +144,8 @@ public class AssuranceServiceImpl implements AssuranceService {
                 pa.setTypePrice(a.getType().getPrice());
                 result.add(pa);
             }
-            AssuranceServiceImpl.LOGGER.info("[getAllAssurances][find all assurance success][list size: {}]", as.size());
+            AssuranceServiceImpl.LOGGER.info("[getAllAssurances][find all assurance success][list size: {}]",
+                    as.size());
             return new Response<>(1, "Success", result);
         } else {
             AssuranceServiceImpl.LOGGER.warn("[getAllAssurances][find all assurance][No content]");
@@ -148,7 +165,8 @@ public class AssuranceServiceImpl implements AssuranceService {
             atlist.add(atb);
         }
         if (!atlist.isEmpty()) {
-            AssuranceServiceImpl.LOGGER.info("[getAllAssuranceTypes][find all assurance type success][list size: {}]", atlist.size());
+            AssuranceServiceImpl.LOGGER.info("[getAllAssuranceTypes][find all assurance type success][list size: {}]",
+                    atlist.size());
             return new Response<>(1, "Find All Assurance", atlist);
         } else {
             AssuranceServiceImpl.LOGGER.warn("[getAllAssuranceTypes][find all assurance type][No content]");

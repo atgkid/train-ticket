@@ -40,6 +40,9 @@ type News struct {
 }
 
 func hello(val string) string {
+    if val == "panic" {
+        panic("News Service Panic Triggered")
+    }
 	var str = []byte(`[
                        {"Title": "News Service Complete", "Content": "Congratulations:Your News Service Complete"},
                        {"Title": "Total Ticket System Complete", "Content": "Just a total test"}

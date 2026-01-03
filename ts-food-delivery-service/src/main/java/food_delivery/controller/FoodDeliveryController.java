@@ -1,6 +1,5 @@
 package food_delivery.controller;
 
-
 import edu.fudan.common.util.Response;
 import food_delivery.entity.DeliveryInfo;
 import food_delivery.entity.FoodDeliveryOrder;
@@ -30,7 +29,6 @@ public class FoodDeliveryController {
         return "Welcome to [ food delivery service ] !";
     }
 
-
     @PostMapping("/orders")
     public HttpEntity createFoodDeliveryOrder(@RequestBody FoodDeliveryOrder fd, @RequestHeader HttpHeaders headers) {
         LOGGER.info("[Food Delivery Service][Create Food Delivery Order]");
@@ -46,6 +44,9 @@ public class FoodDeliveryController {
     @GetMapping("/orders/{orderId}")
     public HttpEntity getFoodDeliveryOrderById(@PathVariable String orderId, @RequestHeader HttpHeaders headers) {
         LOGGER.info("[Food Delivery Service][Get Food Delivery Order By Id]");
+        if ("invalid".equals(orderId)) {
+            throw new IllegalArgumentException("Invalid Order ID format");
+        }
         return ok(foodDeliveryService.getFoodDeliveryOrderById(orderId, headers));
     }
 
