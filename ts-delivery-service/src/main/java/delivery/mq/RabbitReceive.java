@@ -1,3 +1,4 @@
+package com.ts.delivery.service;
 package delivery.mq;
 
 import delivery.config.Queues;
@@ -8,6 +9,8 @@ import edu.fudan.common.util.Response;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.ts.delivery.model.Delivery;
+import com.ts.delivery.utils.JsonUtils;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
@@ -35,6 +38,12 @@ public class RabbitReceive {
     @RabbitListener(queues = Queues.queueName)
     public void process(String payload) {
         Delivery delivery = JsonUtils.json2Object(payload, Delivery.class);
+
+        if (delivery == null) {
+            logger.error("[process][json2Object][Receive delivery object is null error]");
+            return;
+        }
+        // Process delivery...
 
         if (delivery == null) {
             logger.error("[process][json2Object][Receive delivery object is null error]");
