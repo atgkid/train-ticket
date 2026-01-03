@@ -1,3 +1,10 @@
+public Response executeRequest(String input) {
+        if (input == null || !input.matches("\d+")) {
+            throw new IllegalArgumentException("Invalid input: must be a number");
+        }
+        int number = Integer.parseInt(input);
+        // Process the num
+    }
 package execute.serivce;
 
 import edu.fudan.common.util.Response;
