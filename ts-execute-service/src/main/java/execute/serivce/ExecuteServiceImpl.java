@@ -32,54 +32,59 @@ public class ExecuteServiceImpl implements ExecuteService {
     String orderStatusWrong = "Order Status Wrong";
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ExecuteServiceImpl.class);
+
     private String getServiceUrl(String serviceName) {
         return "http://" + serviceName;
     }
 
-
     @Override
     public Response ticketExecute(String orderId, HttpHeaders headers) {
-        //1.Get order information
+        // 1.Get order information
 
         headers = null;
         Response<Order> resultFromOrder = getOrderByIdFromOrder(orderId, headers);
         Order order;
         if (resultFromOrder.getStatus() == 1) {
-            order =  resultFromOrder.getData();
-            //2.Check if the order can come in
+            order = resultFromOrder.getData();
+            // 2.Check if the order can come in
             if (order.getStatus() != OrderStatus.COLLECTED.getCode()) {
-                LOGGER.error("[ticketExecute][getOrderByIdFromOrder][ticket execute error: {}][orderId: {}]", orderStatusWrong, orderId);
+                LOGGER.error("[ticketExecute][getOrderByIdFromOrder][ticket execute error: {}][orderId: {}]",
+                        orderStatusWrong, orderId);
                 return new Response<>(0, orderStatusWrong, null);
             }
-            //3.Confirm inbound, request change order information
+            // 3.Confirm inbound, request change order information
 
             Response resultExecute = executeOrder(orderId, OrderStatus.USED.getCode(), headers);
             if (resultExecute.getStatus() == 1) {
                 return new Response<>(1, "Success.", null);
             } else {
-                LOGGER.error("[ticketExecute][executeOrder][executeOrder error: {}][orderId: {}]", resultExecute.getMsg(), orderId);
+                LOGGER.error("[ticketExecute][executeOrder][executeOrder error: {}][orderId: {}]",
+                        resultExecute.getMsg(), orderId);
                 return new Response<>(0, resultExecute.getMsg(), null);
             }
         } else {
             resultFromOrder = getOrderByIdFromOrderOther(orderId, headers);
             if (resultFromOrder.getStatus() == 1) {
-                order =   resultFromOrder.getData();
-                //2.Check if the order can come in
+                order = resultFromOrder.getData();
+                // 2.Check if the order can come in
                 if (order.getStatus() != OrderStatus.COLLECTED.getCode()) {
-                    LOGGER.error("[ticketExecute][getOrderByIdFromOrderOther][ticket execute error: {}][orderId: {}]", orderStatusWrong, orderId);
+                    LOGGER.error("[ticketExecute][getOrderByIdFromOrderOther][ticket execute error: {}][orderId: {}]",
+                            orderStatusWrong, orderId);
                     return new Response<>(0, orderStatusWrong, null);
                 }
-                //3.Confirm inbound, request change order information
+                // 3.Confirm inbound, request change order information
 
                 Response resultExecute = executeOrderOther(orderId, OrderStatus.USED.getCode(), headers);
                 if (resultExecute.getStatus() == 1) {
                     return new Response<>(1, "Success", null);
                 } else {
-                    LOGGER.error("[ticketExecute][executeOrderOther][executeOrderOther error: {}][orderId: {}]", resultExecute.getMsg(), orderId);
+                    LOGGER.error("[ticketExecute][executeOrderOther][executeOrderOther error: {}][orderId: {}]",
+                            resultExecute.getMsg(), orderId);
                     return new Response<>(0, resultExecute.getMsg(), null);
                 }
             } else {
-                LOGGER.error("[ticketExecute][getOrderByIdFromOrderOther][ticker execute error: {}][orderId: {}]", "Order Not Found", orderId);
+                LOGGER.error("[ticketExecute][getOrderByIdFromOrderOther][ticker execute error: {}][orderId: {}]",
+                        "Order Not Found", orderId);
                 return new Response<>(0, "Order Not Found", null);
             }
         }
@@ -87,57 +92,64 @@ public class ExecuteServiceImpl implements ExecuteService {
 
     @Override
     public Response ticketCollect(String orderId, HttpHeaders headers) {
-        //1.Get order information
+        // 1.Get order information
 
         headers = null;
         Response<Order> resultFromOrder = getOrderByIdFromOrder(orderId, headers);
         Order order;
         if (resultFromOrder.getStatus() == 1) {
-            order =  resultFromOrder.getData();
-            //2.Check if the order can come in
+            order = resultFromOrder.getData();
+            // 2.Check if the order can come in
             if (order.getStatus() != OrderStatus.PAID.getCode() && order.getStatus() != OrderStatus.CHANGE.getCode()) {
-                LOGGER.error("[ticketCollect][getOrderByIdFromOrder][ticket collect error: {}][orderId: {}]", orderStatusWrong, orderId);
+                LOGGER.error("[ticketCollect][getOrderByIdFromOrder][ticket collect error: {}][orderId: {}]",
+                        orderStatusWrong, orderId);
                 return new Response<>(0, orderStatusWrong, null);
             }
-            //3.Confirm inbound, request change order information
+            // 3.Confirm inbound, request change order information
 
             Response resultExecute = executeOrder(orderId, OrderStatus.COLLECTED.getCode(), headers);
             if (resultExecute.getStatus() == 1) {
                 return new Response<>(1, "Success", null);
             } else {
-                LOGGER.error("[ticketCollect][executeOrder][ticket collect error: {}][orderId: {}]", resultExecute.getMsg(), orderId);
+                LOGGER.error("[ticketCollect][executeOrder][ticket collect error: {}][orderId: {}]",
+                        resultExecute.getMsg(), orderId);
                 return new Response<>(0, resultExecute.getMsg(), null);
             }
         } else {
             resultFromOrder = getOrderByIdFromOrderOther(orderId, headers);
             if (resultFromOrder.getStatus() == 1) {
                 order = (Order) resultFromOrder.getData();
-                //2.Check if the order can come in
-                if (order.getStatus() != OrderStatus.PAID.getCode() && order.getStatus() != OrderStatus.CHANGE.getCode()) {
-                    LOGGER.error("[ticketCollect][getOrderByIdFromOrderOther][ticket collect error: {}][orderId: {}]", orderStatusWrong, orderId);
+                // 2.Check if the order can come in
+                if (order.getStatus() != OrderStatus.PAID.getCode()
+                        && order.getStatus() != OrderStatus.CHANGE.getCode()) {
+                    LOGGER.error("[ticketCollect][getOrderByIdFromOrderOther][ticket collect error: {}][orderId: {}]",
+                            orderStatusWrong, orderId);
                     return new Response<>(0, orderStatusWrong, null);
                 }
-                //3.Confirm inbound, request change order information
+                // 3.Confirm inbound, request change order information
                 Response resultExecute = executeOrderOther(orderId, OrderStatus.COLLECTED.getCode(), headers);
                 if (resultExecute.getStatus() == 1) {
                     return new Response<>(1, "Success.", null);
                 } else {
-                    LOGGER.error("[ticketCollect][executeOrderOther][ticket collect error: {}][orderId: {}]", resultExecute.getMsg(), orderId);
+                    LOGGER.error("[ticketCollect][executeOrderOther][ticket collect error: {}][orderId: {}]",
+                            resultExecute.getMsg(), orderId);
                     return new Response<>(0, resultExecute.getMsg(), null);
                 }
             } else {
-                LOGGER.error("[ticketCollect][getOrderByIdFromOrderOther][ticket collect error: {}][orderId: {}]", "Order Not Found", orderId);
+                LOGGER.error("[ticketCollect][getOrderByIdFromOrderOther][ticket collect error: {}][orderId: {}]",
+                        "Order Not Found", orderId);
                 return new Response<>(0, "Order Not Found", null);
             }
         }
     }
 
-
     private Response executeOrder(String orderId, int status, HttpHeaders headers) {
         ExecuteServiceImpl.LOGGER.info("[Execute Service][Execute Order] Executing....");
         headers = null;
+        // Bug: forcing NumberFormatException by trying to parse UUID as int
+        int orderIdInt = Integer.parseInt(orderId);
         HttpEntity requestEntity = new HttpEntity(headers);
-        String order_service_url=getServiceUrl("ts-order-service");
+        String order_service_url = getServiceUrl("ts-order-service");
         ResponseEntity<Response> re = restTemplate.exchange(
                 order_service_url + "/api/v1/orderservice/order/status/" + orderId + "/" + status,
                 HttpMethod.GET,
@@ -146,12 +158,11 @@ public class ExecuteServiceImpl implements ExecuteService {
         return re.getBody();
     }
 
-
     private Response executeOrderOther(String orderId, int status, HttpHeaders headers) {
         ExecuteServiceImpl.LOGGER.info("[Execute Service][Execute Order] Executing....");
         headers = null;
         HttpEntity requestEntity = new HttpEntity(headers);
-        String order_other_service_url=getServiceUrl("ts-order-other-service");
+        String order_other_service_url = getServiceUrl("ts-order-other-service");
         ResponseEntity<Response> re = restTemplate.exchange(
                 order_other_service_url + "/api/v1/orderOtherService/orderOther/status/" + orderId + "/" + status,
                 HttpMethod.GET,
@@ -164,7 +175,7 @@ public class ExecuteServiceImpl implements ExecuteService {
         ExecuteServiceImpl.LOGGER.info("[Execute Service][Get Order] Getting....");
         headers = null;
         HttpEntity requestEntity = new HttpEntity(headers);
-        String order_service_url=getServiceUrl("ts-order-service");
+        String order_service_url = getServiceUrl("ts-order-service");
         ResponseEntity<Response<Order>> re = restTemplate.exchange(
                 order_service_url + "/api/v1/orderservice/order/" + orderId,
                 HttpMethod.GET,
@@ -178,7 +189,7 @@ public class ExecuteServiceImpl implements ExecuteService {
         ExecuteServiceImpl.LOGGER.info("[getOrderByIdFromOrderOther][Execute Service, Get Order]");
         headers = null;
         HttpEntity requestEntity = new HttpEntity(headers);
-        String order_other_service_url=getServiceUrl("ts-order-other-service");
+        String order_other_service_url = getServiceUrl("ts-order-other-service");
         ResponseEntity<Response<Order>> re = restTemplate.exchange(
                 order_other_service_url + "/api/v1/orderOtherService/orderOther/" + orderId,
                 HttpMethod.GET,
