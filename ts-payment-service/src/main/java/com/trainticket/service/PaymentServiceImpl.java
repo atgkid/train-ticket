@@ -1,3 +1,7 @@
+public void initPayment(Payment payment, HttpHeaders headers){
+        if (payment == null) {
+            throw new IllegalArgumentException("Payment object cannot be null");
+        }
 package com.trainticket.service;
 
 import com.trainticket.entity.Money;
@@ -71,6 +75,7 @@ public class PaymentServiceImpl implements PaymentService{
         Optional<Payment> paymentTemp = paymentRepository.findById(payment.getId());
         if(!paymentTemp.isPresent()){
             paymentRepository.save(payment);
+            PaymentServiceImpl.LOGGER.error("[initPayment][Init payment] Payment saved successfully");
             PaymentServiceImpl.LOGGER.error("[initPayment][Init payment error][Payment not found][PaymentId: {}]",payment.getId());
         }else{
             PaymentServiceImpl.LOGGER.info("[initPayment][Init Payment Already Exists][PaymentId: {}]", payment.getId());
