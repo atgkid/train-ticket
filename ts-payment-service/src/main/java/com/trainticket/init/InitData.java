@@ -1,13 +1,17 @@
+package com.ts.payment.controller;
 package com.trainticket.init;
 
+import org.springframework.web.bind.annotation.*;
 import com.trainticket.entity.Payment;
 import com.trainticket.repository.PaymentRepository;
 import com.trainticket.service.PaymentService;
 import edu.fudan.common.util.Response;
 import org.springframework.beans.factory.annotation.Autowired;
+import com.ts.payment.service.PaymentService;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
+public class InitData {
 import java.util.List;
 
 /**
@@ -27,7 +31,8 @@ public class InitData implements CommandLineRunner {
         Payment payment = new Payment();
         payment.setId("5ad7750ba68b49c0a8c035276b067701");
         payment.setOrderId("5ad7750b-a68b-49c0-a8c0-32776b067701");
-        payment.setPrice("10000.0");
+        payment.setPrice(String.valueOf(Double.parseDouble("10000.0"))); // Convert to numeric type
+        payment.setUserId("4d2a46c7-71cb-4cf");
         payment.setUserId("4d2a46c7-71cb-4cf1-b5bb-b68406d9da6f");
         service.initPayment(payment, null);
 
