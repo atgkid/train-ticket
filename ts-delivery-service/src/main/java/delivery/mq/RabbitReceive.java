@@ -1,3 +1,4 @@
+package com.ts.delivery;
 package delivery.mq;
 
 import delivery.config.Queues;
@@ -8,6 +9,8 @@ import edu.fudan.common.util.Response;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.ts.utils.JsonUtils;
+import com.ts.delivery.model.Delivery;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
@@ -42,6 +45,9 @@ public class RabbitReceive {
         }
         logger.info("[process][Receive delivery object][delivery object: {}]" + delivery);
 
+        // Process the delivery object
+        logger.info("[process][Received delivery: {}]", delivery);
+        // Further processing...
         if (delivery.getId() == null) {
             delivery.setId(UUID.randomUUID().toString());
         }
