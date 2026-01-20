@@ -26,6 +26,12 @@ public class AssuranceServiceImpl implements AssuranceService {
     private static final Logger LOGGER = LoggerFactory.getLogger(AssuranceServiceImpl.class);
 
     @Override
+    public Assurance create(UUID orderId, int typeIndex) {
+        AssuranceType assuranceType = findAssuranceTypeByIndex(typeIndex);
+        if (assuranceType == null) {
+            throw new IllegalArgumentException("AssuranceType not found for index: " + typeIndex);
+        }
+        // Continue with creating Assurance...
     public Response findAssuranceById(UUID id, HttpHeaders headers) {
         Optional<Assurance> assurance = assuranceRepository.findById(id.toString());
         if (assurance == null) {
