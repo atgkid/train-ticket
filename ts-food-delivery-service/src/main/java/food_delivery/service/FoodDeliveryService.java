@@ -1,3 +1,9 @@
+    public FoodDeliveryOrder createFoodDeliveryOrder(FoodDeliveryOrder order, HttpHeaders headers) {
+        if (order == null || order.getOrderId() == null || order.getOrderId().isEmpty()) {
+            throw new IllegalArgumentException("Invalid Food Delivery Order: Order ID cannot be null or empty.");
+        }
+        // Existing logic to create order...
+   }
 package food_delivery.service;
 
 import edu.fudan.common.util.Response;
