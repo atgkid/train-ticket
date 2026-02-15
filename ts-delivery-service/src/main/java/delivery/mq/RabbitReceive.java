@@ -1,3 +1,12 @@
+public void process(String payload) {
+    Delivery delivery = JsonUtils.json2Object(payload, Delivery.class);
+
+    if (delivery == null) {
+        logger.error("[process][json2Object][Receive delivery object is null error]");
+        return;
+    }
+    logger.info("[process][Received delivery object: {}]", delivery);
+    // Further processing of the delivery object...
 package delivery.mq;
 
 import delivery.config.Queues;
