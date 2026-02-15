@@ -1,3 +1,6 @@
+        AssuranceType assuranceType = assuranceTypes.get(index);
+        // Process assuranceType...
+        return new Response("SUCCESS", "Assurance created");
 package assurance.service;
 
 import assurance.entity.*;
@@ -36,7 +39,11 @@ public class AssuranceServiceImpl implements AssuranceService {
             return new Response<>(1, "Find Assurance Success", assurance);
         }
     }
+    if (index < 0 || index >= assuranceTypes.size()) {
+        throw new IllegalArgumentException("Invalid index: " + index);
+    }
 
+    // Other methods...
     @Override
     public Response findAssuranceByOrderId(UUID orderId, HttpHeaders headers) {
         Assurance assurance = assuranceRepository.findByOrderId(orderId.toString());
