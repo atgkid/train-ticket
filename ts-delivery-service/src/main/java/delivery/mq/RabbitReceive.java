@@ -1,3 +1,8 @@
+public void process(String payload) {
+    Delivery delivery = JsonUtils.json2Object(payload, Delivery.class);
+    if (delivery == null) {
+        logger.error("[process][json2Object][Receive delivery object is null error]");
+        return;
 package delivery.mq;
 
 import delivery.config.Queues;
@@ -53,4 +58,9 @@ public class RabbitReceive {
             logger.error("[process][deliveryRepository.save][Save delivery object into database failed][exception: {}]", e.toString());
         }
     }
+    if (delivery.getId() == null) {
+        logger.error("[process][delivery][Delivery ID is null]");
+        return;
+    }
+    // Proceed with processing the delivery
 }
